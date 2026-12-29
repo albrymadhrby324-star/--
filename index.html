@@ -1,0 +1,766 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>يوسف & هنا | 2027</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Cairo & Tajawal -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        cairo: ['Cairo', 'sans-serif'],
+                        tajawal: ['Tajawal', 'sans-serif'],
+                    },
+                    colors: {
+                        gold: {
+                            light: '#f5c56b',
+                            DEFAULT: '#eab308',
+                            dark: '#ca8a04',
+                        },
+                        rose: {
+                            light: '#f472b6',
+                            DEFAULT: '#ec4899',
+                            dark: '#db2777',
+                        },
+                        navy: {
+                            deep: '#050814',
+                            DEFAULT: '#0b1120',
+                            card: 'rgba(15, 23, 42, 0.55)',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: 'Cairo', 'Tajawal', sans-serif;
+            background: radial-gradient(circle at top, #131b3a 0%, #070b19 55%, #04060e 100%);
+            color: #ffffff;
+            min-height: 100vh;
+            overflow-x: hidden;
+            margin: 0;
+        }
+
+        /* Canvas خلفية النجوم والألعاب النارية */
+        #bg-canvas {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        /* تأثيرات الإضاءة والزجاج */
+        .glass-card {
+            background: rgba(15, 23, 42, 0.45);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border: 1px solid rgba(245, 197, 107, 0.18);
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+        }
+
+        .glass-card-pink {
+            background: rgba(25, 15, 35, 0.45);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border: 1px solid rgba(244, 114, 182, 0.25);
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+        }
+
+        .gold-text-glow {
+            color: #f5c56b;
+            text-shadow: 0 0 25px rgba(245, 197, 107, 0.45), 0 0 50px rgba(234, 179, 8, 0.2);
+        }
+
+        .pink-btn-glow {
+            background: linear-gradient(135deg, #f472b6 0%, #ec4899 50%, #db2777 100%);
+            box-shadow: 0 0 25px rgba(236, 72, 153, 0.55), 0 10px 25px rgba(0, 0, 0, 0.3);
+            transition: transform 0.25s ease, box-shadow 0.25s ease;
+        }
+
+        .pink-btn-glow:hover {
+            transform: translateY(-2px) scale(1.03);
+            box-shadow: 0 0 38px rgba(244, 114, 182, 0.8), 0 12px 30px rgba(0, 0, 0, 0.4);
+        }
+
+        .pink-btn-glow:active {
+            transform: translateY(0) scale(0.98);
+        }
+
+        /* شاشة البداية Overlay */
+        #intro-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 40;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            background: radial-gradient(circle at center, rgba(16, 22, 48, 0.72) 0%, rgba(5, 8, 20, 0.88) 100%);
+            backdrop-filter: blur(4px);
+            transition: opacity 0.85s ease, visibility 0.85s ease, transform 0.85s ease;
+        }
+
+        #intro-overlay.hidden-overlay {
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+            transform: scale(1.04);
+        }
+
+        /* المحتوى الرئيسي */
+        #main-content {
+            position: relative;
+            z-index: 10;
+            opacity: 0;
+            transform: translateY(20px);
+            transition: opacity 0.9s ease 0.2s, transform 0.9s ease 0.2s;
+        }
+
+        #main-content.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* نبض خفيف للقلب */
+        @keyframes heartbeat {
+            0%, 100% { transform: scale(1); }
+            15% { transform: scale(1.16); }
+            30% { transform: scale(1); }
+            45% { transform: scale(1.1); }
+        }
+        .heart-beat {
+            display: inline-block;
+            animation: heartbeat 2.2s infinite ease-in-out;
+        }
+
+        /* طفو ناعم */
+        @keyframes floatSlow {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-8px); }
+        }
+        .float-slow {
+            animation: floatSlow 4s infinite ease-in-out;
+        }
+
+        /* نافذة المفاجأة Modal */
+        #surprise-modal {
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+            transition: opacity 0.35s ease, visibility 0.35s ease;
+        }
+        #surprise-modal.open {
+            opacity: 1;
+            visibility: visible;
+            pointer-events: auto;
+        }
+        #surprise-modal .modal-box {
+            transform: scale(0.9) translateY(16px);
+            transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        #surprise-modal.open .modal-box {
+            transform: scale(1) translateY(0);
+        }
+
+        /* أرقام العداد */
+        .counter-num {
+            font-variant-numeric: tabular-nums;
+        }
+    </style>
+</head>
+<body class="selection:bg-rose/40 selection:text-white">
+
+    <!-- ملف الأغنية في الخلفية (سمّي ملف الأغنية song.mp3 وحطه جنب index.html) -->
+    <audio id="bg-music" src="song.mp3" loop preload="auto"></audio>
+
+    <!-- خلفية النجوم والألعاب النارية التفاعلية -->
+    <canvas id="bg-canvas"></canvas>
+
+    <!-- شريط علوي ثابت بسيط (تبديل اللغة + زر الموسيقى الرمزي) -->
+    <header class="fixed top-0 left-0 right-0 z-50 flex items-center justify-between px-4 sm:px-8 py-4 pointer-events-none">
+        <!-- تبديل اللغة -->
+        <button id="lang-toggle" class="pointer-events-auto glass-card px-4 py-2 rounded-full text-xs sm:text-sm font-semibold text-gold-light hover:border-gold-light/60 transition flex items-center gap-2 cursor-pointer">
+            <span>🌐</span>
+            <span id="lang-toggle-text">English</span>
+        </button>
+
+        <!-- زر تحكم رمزي في الموسيقى (يظهر بوضوح بعد بدء الرحلة) -->
+        <button id="music-toggle" class="pointer-events-auto glass-card-pink px-4 py-2 rounded-full text-xs sm:text-sm font-semibold text-white hover:border-rose-light/60 transition flex items-center gap-2 cursor-pointer opacity-80 hover:opacity-100" title="موسيقى الخلفية">
+            <span id="music-icon">🎵</span>
+            <span id="music-text">تشغيل هادئ</span>
+        </button>
+    </header>
+
+    <!-- ==========================================
+         1. شاشة البداية الترحيبية (Intro Overlay)
+         ========================================== -->
+    <section id="intro-overlay" class="px-6 text-center">
+        <div class="max-w-xl w-full flex flex-col items-center">
+            <!-- السنة 2027 باللون الذهبي -->
+            <div class="text-6xl sm:text-8xl md:text-9xl font-black tracking-wider gold-text-glow float-slow mb-2 select-none">
+                2027
+            </div>
+
+            <!-- أسماء الكوبل -->
+            <h1 class="text-3xl sm:text-5xl font-extrabold text-white mb-4 flex items-center justify-center gap-3">
+                <span data-i18n="name1">يوسف</span>
+                <span class="text-rose-light font-bold">&amp;</span>
+                <span data-i18n="name2">هنا</span>
+            </h1>
+
+            <!-- الجملة الرومانسية -->
+            <p class="text-base sm:text-xl text-slate-200 leading-relaxed mb-8 max-w-md font-tajawal" data-i18n="introSubtitle">
+                كل سنة وإحنا مع بعض، ومع بعض داخلين على 2027 ❤️✨<br>
+                أكتر قصة حب بحبها في حياتي
+            </p>
+
+            <!-- زر ابدأ الرحلة -->
+            <button id="start-btn" class="pink-btn-glow text-white font-bold text-lg sm:text-xl px-10 py-4 rounded-full cursor-pointer flex items-center gap-2">
+                <span data-i18n="startBtn">ابدأ الرحلة</span>
+                <span class="heart-beat">❤️</span>
+            </button>
+        </div>
+    </section>
+
+    <!-- ==========================================
+         المحتوى الرئيسي للموقع (Main Content)
+         ========================================== -->
+    <main id="main-content" class="max-w-4xl mx-auto px-4 sm:px-6 pt-24 pb-20 space-y-12 sm:space-y-16">
+
+        <!-- ترحيب صغير أعلى الصفحة -->
+        <div class="text-center space-y-3">
+            <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full glass-card text-gold-light text-xs sm:text-sm font-semibold">
+                <span>✨</span>
+                <span data-i18n="topBadge">سنة جديدة وحب بيكبر كل يوم</span>
+                <span>✨</span>
+            </div>
+            <h2 class="text-4xl sm:text-6xl font-black tracking-tight">
+                <span class="text-white" data-i18n="name1">يوسف</span>
+                <span class="text-rose-light mx-1">&amp;</span>
+                <span class="text-white" data-i18n="name2">هنا</span>
+            </h2>
+            <p class="text-gold-light/90 text-sm sm:text-base font-medium" data-i18n="yearTag">
+                داخلين على 2027 وإحنا سوا ❤️
+            </p>
+        </div>
+
+        <!-- ==========================================
+             2. عداد الوقت المباشر (Live Relationship Counter)
+             ========================================== -->
+        <section class="glass-card rounded-3xl p-6 sm:p-10 text-center space-y-6">
+            <div class="space-y-2">
+                <h3 class="text-xl sm:text-2xl font-bold gold-text-glow" data-i18n="counterTitle">
+                    مع بعض من يوم 15 يونيو 2024 - الساعة 5:00 المغرب
+                </h3>
+                <p class="text-slate-300 text-xs sm:text-sm font-tajawal" data-i18n="counterSub">
+                    كل ثانية بتعدي بتثبتلي إنك أحلى صدفة في عمري
+                </p>
+            </div>
+
+            <div class="grid grid-cols-3 sm:grid-cols-5 gap-3 sm:gap-4 max-w-2xl mx-auto">
+                <div class="bg-slate-900/60 border border-gold-light/25 rounded-2xl p-3 sm:p-4">
+                    <div id="cnt-years" class="counter-num text-2xl sm:text-4xl font-black text-gold-light">0</div>
+                    <div class="text-xs sm:text-sm text-slate-300 mt-1" data-i18n="years">سنوات</div>
+                </div>
+                <div class="bg-slate-900/60 border border-gold-light/25 rounded-2xl p-3 sm:p-4">
+                    <div id="cnt-days" class="counter-num text-2xl sm:text-4xl font-black text-white">0</div>
+                    <div class="text-xs sm:text-sm text-slate-300 mt-1" data-i18n="days">أيام</div>
+                </div>
+                <div class="bg-slate-900/60 border border-rose-light/25 rounded-2xl p-3 sm:p-4">
+                    <div id="cnt-hours" class="counter-num text-2xl sm:text-4xl font-black text-rose-light">00</div>
+                    <div class="text-xs sm:text-sm text-slate-300 mt-1" data-i18n="hours">ساعات</div>
+                </div>
+                <div class="bg-slate-900/60 border border-rose-light/25 rounded-2xl p-3 sm:p-4">
+                    <div id="cnt-minutes" class="counter-num text-2xl sm:text-4xl font-black text-white">00</div>
+                    <div class="text-xs sm:text-sm text-slate-300 mt-1" data-i18n="minutes">دقائق</div>
+                </div>
+                <div class="col-span-3 sm:col-span-1 bg-slate-900/60 border border-gold-light/25 rounded-2xl p-3 sm:p-4">
+                    <div id="cnt-seconds" class="counter-num text-2xl sm:text-4xl font-black text-gold-light">00</div>
+                    <div class="text-xs sm:text-sm text-slate-300 mt-1" data-i18n="seconds">ثواني</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==========================================
+             3. رسالة الحب (Love Letter)
+             ========================================== -->
+        <section class="glass-card-pink rounded-3xl p-6 sm:p-10 text-center space-y-5 relative overflow-hidden">
+            <div class="text-4xl heart-beat">💌</div>
+            <h3 class="text-2xl sm:text-3xl font-bold gold-text-glow" data-i18n="letterTitle">
+                رسالة من يوسف لهنا
+            </h3>
+            <p class="text-slate-100 text-base sm:text-lg leading-loose max-w-2xl mx-auto font-tajawal" data-i18n="letterBody">
+                يا هنا، من يوم 15 يونيو 2024 الساعة 5 المغرب وكل حاجة في حياتي اتغيرت للأحلى. وجودك جنبي هو أكتر نعمة بشكر ربنا عليها كل يوم، ضحكتك بتهون عليا أي تعب، وكل ذكرى بينا بتزود حبي ليكي أكتر. وإحنا داخلين على سنة 2027، نفسي نفضل سوا دايماً، نكمل حكايتنا، ونحقق كل أحلامنا مع بعض. كل سنة وإنتي طيبة يا أحلى هنا في الدنيا، وبحبك أكتر من إمبارح وأقل من بكرة ❤️✨
+            </p>
+            <div class="pt-2 text-rose-light font-bold text-base sm:text-lg" data-i18n="letterSign">
+                — دايماً بتاعك، يوسف 💛
+            </div>
+        </section>
+
+        <!-- ==========================================
+             4. معرض ذكريات الفيديو (Video Memories Gallery)
+             ========================================== -->
+        <section class="glass-card rounded-3xl p-6 sm:p-10 space-y-6">
+            <div class="text-center space-y-2">
+                <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-slate-900/60 border border-gold-light/25 text-gold-light text-xs sm:text-sm font-semibold">
+                    <span>🎬</span>
+                    <span data-i18n="memoriesBadge">فيديوهاتنا</span>
+                </div>
+                <h3 class="text-2xl sm:text-3xl font-bold gold-text-glow" data-i18n="memoriesTitle">
+                    ذكرياتنا الجميلة 🎥
+                </h3>
+                <p class="text-slate-300 text-xs sm:text-sm max-w-md mx-auto leading-relaxed font-tajawal" data-i18n="memoriesNote">
+                    كل لحظة فيهم بتفكرني قد إيه أنا محظوظ بيكي ✨
+                </p>
+            </div>
+
+            <!-- شبكة عرض الفيديوهات (Video Grid) -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-5 sm:gap-6 pt-2">
+                <!-- فيديو 1 -->
+                <div class="group bg-slate-900/60 border border-gold-light/25 hover:border-rose-light/50 rounded-2xl p-3 shadow-lg transition duration-300 hover:shadow-[0_0_25px_rgba(244,114,182,0.2)]">
+                    <div class="overflow-hidden rounded-xl bg-black/50 aspect-[9/16] max-h-[420px] flex items-center justify-center">
+                        <video src="video_1.mp4" controls preload="metadata" playsinline class="w-full h-full object-cover rounded-xl"></video>
+                    </div>
+                    <p class="text-center text-sm sm:text-base font-bold text-gold-light mt-3" data-i18n="vid1Caption">
+                        ذكرى 1 ❤️
+                    </p>
+                </div>
+
+                <!-- فيديو 2 -->
+                <div class="group bg-slate-900/60 border border-rose-light/25 hover:border-gold-light/50 rounded-2xl p-3 shadow-lg transition duration-300 hover:shadow-[0_0_25px_rgba(245,197,107,0.2)]">
+                    <div class="overflow-hidden rounded-xl bg-black/50 aspect-[9/16] max-h-[420px] flex items-center justify-center">
+                        <video src="video_2.mp4" controls preload="metadata" playsinline class="w-full h-full object-cover rounded-xl"></video>
+                    </div>
+                    <p class="text-center text-sm sm:text-base font-bold text-rose-light mt-3" data-i18n="vid2Caption">
+                        ذكرى 2 ✨
+                    </p>
+                </div>
+
+                <!-- فيديو 3 -->
+                <div class="group bg-slate-900/60 border border-rose-light/25 hover:border-gold-light/50 rounded-2xl p-3 shadow-lg transition duration-300 hover:shadow-[0_0_25px_rgba(245,197,107,0.2)]">
+                    <div class="overflow-hidden rounded-xl bg-black/50 aspect-[9/16] max-h-[420px] flex items-center justify-center">
+                        <video src="video_3.mp4" controls preload="metadata" playsinline class="w-full h-full object-cover rounded-xl"></video>
+                    </div>
+                    <p class="text-center text-sm sm:text-base font-bold text-rose-light mt-3" data-i18n="vid3Caption">
+                        ذكرى 3 💫
+                    </p>
+                </div>
+
+                <!-- فيديو 4 -->
+                <div class="group bg-slate-900/60 border border-gold-light/25 hover:border-rose-light/50 rounded-2xl p-3 shadow-lg transition duration-300 hover:shadow-[0_0_25px_rgba(244,114,182,0.2)]">
+                    <div class="overflow-hidden rounded-xl bg-black/50 aspect-[9/16] max-h-[420px] flex items-center justify-center">
+                        <video src="video_4.mp4" controls preload="metadata" playsinline class="w-full h-full object-cover rounded-xl"></video>
+                    </div>
+                    <p class="text-center text-sm sm:text-base font-bold text-gold-light mt-3" data-i18n="vid4Caption">
+                        ذكرى 4 🎬
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==========================================
+             5. زر المفاجأة التفاعلي (Interactive Surprise)
+             ========================================== -->
+        <section class="text-center pt-2 pb-6 space-y-4">
+            <button id="surprise-btn" class="pink-btn-glow text-white font-bold text-lg sm:text-xl px-9 py-4 rounded-full cursor-pointer inline-flex items-center gap-3">
+                <span data-i18n="surpriseBtn">اضغطي هنا يا هنا 💌</span>
+            </button>
+            <p class="text-xs text-slate-400" data-i18n="surpriseHint">
+                في مفاجأة صغيرة مستنياكي لما تدوسي ✨
+            </p>
+        </section>
+
+        <!-- تذييل بسيط -->
+        <footer class="text-center text-xs sm:text-sm text-slate-400 pt-4 border-t border-white/10">
+            <span data-i18n="footerText">صُنع بحب لـ يوسف &amp; هنا • 2027</span> ❤️
+        </footer>
+
+    </main>
+
+    <!-- ==========================================
+         نافذة المفاجأة المنبثقة (Popup Modal)
+         ========================================== -->
+    <div id="surprise-modal" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm">
+        <div class="modal-box glass-card-pink rounded-3xl max-w-md w-full p-7 sm:p-9 text-center space-y-5 relative">
+            <div class="text-5xl heart-beat">💖</div>
+            <h4 class="text-2xl sm:text-3xl font-black gold-text-glow" data-i18n="modalTitle">
+                بحبك يا هنا!
+            </h4>
+            <p class="text-slate-100 text-base sm:text-lg leading-relaxed font-tajawal" data-i18n="modalBody">
+                إنتي أحلى حاجة حصلتلي في 2024، 2025، 2026، وإن شاء الله تفضلي منورة دنيتي في 2027 وطول العمر يا روحي ✨❤️
+            </p>
+            <button id="close-modal-btn" class="mt-2 px-8 py-3 rounded-full bg-white/10 hover:bg-white/20 border border-white/20 text-white font-semibold transition cursor-pointer" data-i18n="modalClose">
+                وأنا كمان بحبك ✨
+            </button>
+        </div>
+    </div>
+
+    <script>
+        /* =========================================================
+           1. إعدادات الترجمة (العربية / English)
+           ========================================================= */
+        const translations = {
+            ar: {
+                dir: 'rtl',
+                toggleBtn: 'English',
+                name1: 'يوسف',
+                name2: 'هنا',
+                introSubtitle: 'كل سنة وإحنا مع بعض، ومع بعض داخلين على 2027 ❤️✨<br>أكتر قصة حب بحبها في حياتي',
+                startBtn: 'ابدأ الرحلة',
+                topBadge: 'سنة جديدة وحب بيكبر كل يوم',
+                yearTag: 'داخلين على 2027 وإحنا سوا ❤️',
+                counterTitle: 'مع بعض من يوم 15 يونيو 2024 - الساعة 5:00 المغرب',
+                counterSub: 'كل ثانية بتعدي بتثبتلي إنك أحلى صدفة في عمري',
+                years: 'سنوات',
+                days: 'أيام',
+                hours: 'ساعات',
+                minutes: 'دقائق',
+                seconds: 'ثواني',
+                letterTitle: 'رسالة من يوسف لهنا',
+                letterBody: 'يا هنا، من يوم 15 يونيو 2024 الساعة 5 المغرب وكل حاجة في حياتي اتغيرت للأحلى. وجودك جنبي هو أكتر نعمة بشكر ربنا عليها كل يوم، ضحكتك بتهون عليا أي تعب، وكل ذكرى بينا بتزود حبي ليكي أكتر. وإحنا داخلين على سنة 2027، نفسي نفضل سوا دايماً، نكمل حكايتنا، ونحقق كل أحلامنا مع بعض. كل سنة وإنتي طيبة يا أحلى هنا في الدنيا، وبحبك أكتر من إمبارح وأقل من بكرة ❤️✨',
+                letterSign: '— دايماً بتاعك، يوسف 💛',
+                memoriesBadge: 'فيديوهاتنا',
+                memoriesTitle: 'ذكرياتنا الجميلة 🎥',
+                memoriesNote: 'كل لحظة فيهم بتفكرني قد إيه أنا محظوظ بيكي ✨',
+                vid1Caption: 'ذكرى 1 ❤️',
+                vid2Caption: 'ذكرى 2 ✨',
+                vid3Caption: 'ذكرى 3 💫',
+                vid4Caption: 'ذكرى 4 🎬',
+                surpriseBtn: 'اضغطي هنا يا هنا 💌',
+                surpriseHint: 'في مفاجأة صغيرة مستنياكي لما تدوسي ✨',
+                footerText: 'صُنع بحب لـ يوسف & هنا • 2027',
+                modalTitle: 'بحبك يا هنا!',
+                modalBody: 'إنتي أحلى حاجة حصلتلي في 2024، 2025، 2026، وإن شاء الله تفضلي منورة دنيتي في 2027 وطول العمر يا روحي ✨❤️',
+                modalClose: 'وأنا كمان بحبك ✨',
+                musicPlay: 'تشغيل هادئ',
+                musicPause: 'إيقاف الموسيقى'
+            },
+            en: {
+                dir: 'ltr',
+                toggleBtn: 'العربية',
+                name1: 'Youssef',
+                name2: 'Hana',
+                introSubtitle: 'Every year together, stepping into 2027 hand in hand ❤️✨<br>My favorite love story in the world',
+                startBtn: 'Start the Journey',
+                topBadge: 'A new year and a love growing every day',
+                yearTag: 'Stepping into 2027 together ❤️',
+                counterTitle: 'Together since June 15, 2024 - 5:00 PM',
+                counterSub: 'Every passing second proves you are the best thing in my life',
+                years: 'Years',
+                days: 'Days',
+                hours: 'Hours',
+                minutes: 'Minutes',
+                seconds: 'Seconds',
+                letterTitle: 'A Letter from Youssef to Hana',
+                letterBody: 'Dear Hana, since June 15, 2024 at 5:00 PM, everything in my life changed for the better. Having you by my side is the biggest blessing I thank God for every single day. Your smile makes every hard moment easy, and every memory makes me love you even more. As we enter 2027, my only wish is to stay together forever, keep writing our story, and chase all our dreams side by side. Happy New Year my love ❤️✨',
+                letterSign: '— Always yours, Youssef 💛',
+                memoriesBadge: 'Our Videos',
+                memoriesTitle: 'Our Beautiful Memories 🎥',
+                memoriesNote: 'Every moment reminds me how lucky I am to have you ✨',
+                vid1Caption: 'Memory 1 ❤️',
+                vid2Caption: 'Memory 2 ✨',
+                vid3Caption: 'Memory 3 💫',
+                vid4Caption: 'Memory 4 🎬',
+                surpriseBtn: 'Click here, Hana 💌',
+                surpriseHint: 'A little surprise is waiting for you ✨',
+                footerText: 'Made with love for Youssef & Hana • 2027',
+                modalTitle: 'I Love You, Hana!',
+                modalBody: 'You are the best thing that happened to me in 2024, 2025, 2026, and forever into 2027 and beyond ✨❤️',
+                modalClose: 'I love you too ✨',
+                musicPlay: 'Soft Music',
+                musicPause: 'Pause Music'
+            }
+        };
+
+        let currentLang = 'ar';
+        const langToggleBtn = document.getElementById('lang-toggle');
+        const langToggleText = document.getElementById('lang-toggle-text');
+        const musicText = document.getElementById('music-text');
+        let isMusicOn = false;
+
+        langToggleBtn.addEventListener('click', () => {
+            currentLang = currentLang === 'ar' ? 'en' : 'ar';
+            const t = translations[currentLang];
+            document.documentElement.lang = currentLang;
+            document.documentElement.dir = t.dir;
+            langToggleText.textContent = t.toggleBtn;
+            musicText.textContent = isMusicOn ? t.musicPause : t.musicPlay;
+
+            document.querySelectorAll('[data-i18n]').forEach(el => {
+                const key = el.getAttribute('data-i18n');
+                if (t[key]) {
+                    el.innerHTML = t[key];
+                }
+            });
+        });
+
+        /* =========================================================
+           2. عداد الوقت المباشر منذ 2024-06-15 الساعة 17:00
+           ========================================================= */
+        const startDate = new Date('2024-06-15T17:00:00');
+        const elYears = document.getElementById('cnt-years');
+        const elDays = document.getElementById('cnt-days');
+        const elHours = document.getElementById('cnt-hours');
+        const elMinutes = document.getElementById('cnt-minutes');
+        const elSeconds = document.getElementById('cnt-seconds');
+
+        function updateCounter() {
+            if (!elYears || !elDays || !elHours || !elMinutes || !elSeconds) {
+                return;
+            }
+            const now = new Date();
+            let diff = now - startDate;
+            if (diff < 0) diff = 0;
+
+            // حساب السنوات الدقيقة والأيام المتبقية
+            let years = now.getFullYear() - startDate.getFullYear();
+            let anniversary = new Date(startDate);
+            anniversary.setFullYear(startDate.getFullYear() + years);
+
+            if (now < anniversary) {
+                years--;
+                anniversary.setFullYear(startDate.getFullYear() + years);
+            }
+
+            const remainder = now - anniversary;
+            const days = Math.floor(remainder / (1000 * 60 * 60 * 24));
+            const hours = Math.floor((remainder / (1000 * 60 * 60)) % 24);
+            const minutes = Math.floor((remainder / (1000 * 60)) % 60);
+            const seconds = Math.floor((remainder / 1000) % 60);
+
+            elYears.textContent = years;
+            elDays.textContent = days;
+            elHours.textContent = String(hours).padStart(2, '0');
+            elMinutes.textContent = String(minutes).padStart(2, '0');
+            elSeconds.textContent = String(seconds).padStart(2, '0');
+        }
+
+        updateCounter();
+        setInterval(updateCounter, 1000);
+
+        /* =========================================================
+           3. انتقال شاشة البداية + زر الموسيقى الرمزي + نافذة المفاجأة
+           ========================================================= */
+        const introOverlay = document.getElementById('intro-overlay');
+        const mainContent = document.getElementById('main-content');
+        const startBtn = document.getElementById('start-btn');
+        const musicToggle = document.getElementById('music-toggle');
+        const musicIcon = document.getElementById('music-icon');
+        const bgMusic = document.getElementById('bg-music');
+
+        function updateMusicUI() {
+            const t = translations[currentLang];
+            musicIcon.textContent = isMusicOn ? '🔊' : '🎵';
+            musicText.textContent = isMusicOn ? t.musicPause : t.musicPlay;
+        }
+
+        startBtn.addEventListener('click', () => {
+            introOverlay.classList.add('hidden-overlay');
+            mainContent.classList.add('visible');
+
+            // تشغيل الأغنية تلقائياً عند الضغط على "ابدأ الرحلة"
+            if (bgMusic) {
+                bgMusic.play().then(() => {
+                    isMusicOn = true;
+                    updateMusicUI();
+                }).catch(() => {
+                    // لو ملف song.mp3 لسه مش موجود أو المتصفح منع التشغيل
+                    isMusicOn = false;
+                    updateMusicUI();
+                });
+            }
+
+            // إطلاق دفعة ألعاب نارية احتفالية عند الدخول
+            for (let i = 0; i < 4; i++) {
+                setTimeout(() => {
+                    launchFirework(
+                        Math.random() * canvas.width * 0.7 + canvas.width * 0.15,
+                        Math.random() * canvas.height * 0.4 + canvas.height * 0.15
+                    );
+                }, i * 250);
+            }
+        });
+
+        // زر تشغيل/إيقاف الأغنية
+        musicToggle.addEventListener('click', () => {
+            if (!bgMusic) return;
+            if (isMusicOn) {
+                bgMusic.pause();
+                isMusicOn = false;
+            } else {
+                bgMusic.play().then(() => {
+                    isMusicOn = true;
+                    updateMusicUI();
+                }).catch(() => {
+                    isMusicOn = false;
+                    updateMusicUI();
+                });
+            }
+            updateMusicUI();
+        });
+
+        // زر تشغيل/إيقاف رمزي للموسيقى (جاهز لربط ملف صوتي لاحقاً)
+        musicToggle.addEventListener('click', () => {
+            isMusicOn = !isMusicOn;
+            const t = translations[currentLang];
+            musicIcon.textContent = isMusicOn ? '🔊' : '🎵';
+            musicText.textContent = isMusicOn ? t.musicPause : t.musicPlay;
+        });
+
+        // نافذة المفاجأة
+        const surpriseBtn = document.getElementById('surprise-btn');
+        const surpriseModal = document.getElementById('surprise-modal');
+        const closeModalBtn = document.getElementById('close-modal-btn');
+
+        surpriseBtn.addEventListener('click', () => {
+            surpriseModal.classList.add('open');
+            for (let i = 0; i < 5; i++) {
+                setTimeout(() => {
+                    launchFirework(
+                        Math.random() * canvas.width * 0.8 + canvas.width * 0.1,
+                        Math.random() * canvas.height * 0.5 + canvas.height * 0.1
+                    );
+                }, i * 180);
+            }
+        });
+
+        closeModalBtn.addEventListener('click', () => {
+            surpriseModal.classList.remove('open');
+        });
+
+        surpriseModal.addEventListener('click', (e) => {
+            if (e.target === surpriseModal) {
+                surpriseModal.classList.remove('open');
+            }
+        });
+
+        /* =========================================================
+           4. خلفية النجوم المتلألئة والألعاب النارية (Canvas)
+           ========================================================= */
+        const canvas = document.getElementById('bg-canvas');
+        const ctx = canvas.getContext('2d');
+
+        let stars = [];
+        let particles = [];
+        let rockets = [];
+
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+            initStars();
+        }
+
+        function initStars() {
+            stars = [];
+            const count = Math.min(120, Math.floor((canvas.width * canvas.height) / 10000));
+            for (let i = 0; i < count; i++) {
+                stars.push({
+                    x: Math.random() * canvas.width,
+                    y: Math.random() * canvas.height,
+                    radius: Math.random() * 1.6 + 0.3,
+                    alpha: Math.random(),
+                    speed: Math.random() * 0.015 + 0.005,
+                    dir: Math.random() > 0.5 ? 1 : -1
+                });
+            }
+        }
+
+        const fireworkColors = ['#f5c56b', '#eab308', '#f472b6', '#ec4899', '#fde047', '#ffffff'];
+
+        function launchFirework(targetX, targetY) {
+            const x = targetX !== undefined ? targetX : Math.random() * canvas.width * 0.8 + canvas.width * 0.1;
+            const y = targetY !== undefined ? targetY : Math.random() * canvas.height * 0.45 + canvas.height * 0.1;
+            const color = fireworkColors[Math.floor(Math.random() * fireworkColors.length)];
+            const count = 38 + Math.floor(Math.random() * 24);
+
+            for (let i = 0; i < count; i++) {
+                const angle = (Math.PI * 2 * i) / count + (Math.random() * 0.15);
+                const speed = Math.random() * 3.8 + 1.4;
+                particles.push({
+                    x,
+                    y,
+                    vx: Math.cos(angle) * speed,
+                    vy: Math.sin(angle) * speed,
+                    alpha: 1,
+                    decay: Math.random() * 0.015 + 0.012,
+                    color,
+                    size: Math.random() * 2.2 + 1
+                });
+            }
+        }
+
+        function animate() {
+            // مسح تدريجي لإعطاء ذيل ناعم للألعاب النارية
+            ctx.fillStyle = 'rgba(7, 11, 25, 0.22)';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            // رسم النجوم المتلألئة
+            for (const s of stars) {
+                s.alpha += s.speed * s.dir;
+                if (s.alpha >= 1) { s.alpha = 1; s.dir = -1; }
+                if (s.alpha <= 0.15) { s.alpha = 0.15; s.dir = 1; }
+                ctx.beginPath();
+                ctx.arc(s.x, s.y, s.radius, 0, Math.PI * 2);
+                ctx.fillStyle = `rgba(255, 250, 235, ${s.alpha})`;
+                ctx.fill();
+            }
+
+            // رسم جزيئات الألعاب النارية
+            for (let i = particles.length - 1; i >= 0; i--) {
+                const p = particles[i];
+                p.vx *= 0.985;
+                p.vy *= 0.985;
+                p.vy += 0.035; // جاذبية خفيفة
+                p.x += p.vx;
+                p.y += p.vy;
+                p.alpha -= p.decay;
+
+                if (p.alpha <= 0) {
+                    particles.splice(i, 1);
+                    continue;
+                }
+
+                ctx.save();
+                ctx.globalAlpha = p.alpha;
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+                ctx.fillStyle = p.color;
+                ctx.shadowBlur = 10;
+                ctx.shadowColor = p.color;
+                ctx.fill();
+                ctx.restore();
+            }
+
+            requestAnimationFrame(animate);
+        }
+
+        window.addEventListener('resize', resizeCanvas);
+        window.addEventListener('load', () => {
+            resizeCanvas();
+            animate();
+            // ألعاب نارية هادئة تلقائية كل فترة
+            launchFirework();
+            setInterval(() => {
+                if (Math.random() > 0.25) launchFirework();
+            }, 2200);
+        });
+    </script>
+</body>
+</html>
